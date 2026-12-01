@@ -35,38 +35,32 @@
             font-size: 1.25rem;
         }
 
-        .captcha-display {
-            background-color: #eef2f5;
-            letter-spacing: 5px;
-            font-family: 'Courier New', Courier, monospace;
-            font-weight: bold;
-            font-size: 1.6rem;
-            color: #2c3e50;
-            padding: 12px;
-            border-radius: 4px;
-            margin: 15px 0;
-            user-select: none;
+        .checkbox-box {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-        }
-
-        .refresh-btn {
-            background: none;
-            border: none;
-            font-size: 1.2rem;
+            gap: 12px;
+            background-color: #f9fafb;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 14px 16px;
+            margin: 18px 0;
             cursor: pointer;
-            color: #555;
+            text-align: left;
+            user-select: none;
         }
 
-        input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            font-size: 1rem;
-            margin-bottom: 15px;
-            text-align: center;
+        .checkbox-box input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: #0066cc;
+            cursor: pointer;
+            margin: 0;
+        }
+
+        .checkbox-box span {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #1f2937;
         }
 
         button.submit-btn {
@@ -81,8 +75,13 @@
             transition: background 0.2s;
         }
 
-        button.submit-btn:hover {
+        button.submit-btn:hover:not(:disabled) {
             background-color: #0052a3;
+        }
+
+        button.submit-btn:disabled {
+            background-color: #93c5fd;
+            cursor: not-allowed;
         }
 
         .error-message {
@@ -97,73 +96,70 @@
 
     <div class="captcha-card">
         <h2>Security Verification</h2>
-        <p style="font-size: 0.9rem; color: #666;">Please enter the text below to proceed.</p>
-        
-        <div class="captcha-display">
-            <span id="captchaText"></span>
-            <button class="refresh-btn" onclick="generateCaptcha()" title="Refresh CAPTCHA">&#2141;</button>
-        </div>
+        <p style="font-size: 0.9rem; color: #666;">Please check the box below to proceed.</p>
 
         <form id="captchaForm" onsubmit="validateCaptcha(event)">
-            <input type="text" id="captchaInput" placeholder="Enter CAPTCHA" autocomplete="off" required>
-            <button type="submit" class="submit-btn">Verify & Continue</button>
+            <label class="checkbox-box" for="robotCheckbox">
+                <input type="checkbox" id="robotCheckbox" required>
+                <span>I'm not a robot</span>
+            </label>
+
+            <button type="submit" id="submitBtn" class="submit-btn" disabled>Verify &amp; Continue</button>
         </form>
 
-        <div id="errorMessage" class="error-message">Incorrect CAPTCHA. Please try again.</div>
+        <div id="errorMessage" class="error-message">Please tick the checkbox to continue.</div>
     </div>
 
     <script>
         // CONFIGURATION: Set your target main page filename here
         const MAIN_FILENAME = "lgnn-index.html";
 
-        let currentCaptcha = "";
+        const checkbox = document.getElementById("robotCheckbox");
+        const submitBtn = document.getElementById("submitBtn");
+        const errorElement = document.getElementById("errorMessage");
 
-        function generateCaptcha() {
-            const characters = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-            currentCaptcha = '';
-            for (let i = 0; i < 6; i++) {
-                currentCaptcha += characters.charAt(Math.floor(Math.random() * characters.length));
+        checkbox.addEventListener("change", function () {
+            submitBtn.disabled = !checkbox.checked;
+            if (checkbox.checked) {
+                errorElement.style.display = "none";
             }
-            document.getElementById("captchaText").textContent = currentCaptcha;
-        }
+        });
 
         function validateCaptcha(event) {
             event.preventDefault();
-            const userInput = document.getElementById("captchaInput").value.trim();
-            const errorElement = document.getElementById("errorMessage");
 
-            if (userInput.toLowerCase() === currentCaptcha.toLowerCase()) {
-                // Get URL search parameters (e.g., ?web=tokenjjj@jjcom)
-                const urlParams = new URLSearchParams(window.location.search);
-                const webToken = urlParams.get('web');
-                
-                const currentHash = window.location.hash;
-
-                let tokenValue = "";
-                if (webToken) {
-                    tokenValue = `#${webToken}`;
-                } else if (currentHash) {
-                    tokenValue = currentHash;
-                } else {
-                    tokenValue = "#";
-                }
-
-                // Get current directory path (works on both Vercel root and GitHub subpaths)
-                const currentPath = window.location.pathname;
-                const directoryPath = currentPath.substring(0, currentPath.lastIndexOf('/') + 1);
-
-                // Constructs final URL: e.g. https://.../lgnn-index.html#tokenjjj@jjcom
-                const targetUrl = window.location.origin + directoryPath + MAIN_FILENAME + tokenValue;
-
-                window.location.href = targetUrl;
-            } else {
+            if (!checkbox.checked) {
                 errorElement.style.display = "block";
-                generateCaptcha();
-                document.getElementById("captchaInput").value = "";
+                return;
             }
-        }
 
-        generateCaptcha();
+            submitBtn.disabled = true;
+            submitBtn.textContent = "Verifying...";
+
+            // Get URL search parameters (e.g., ?web=tokenjjj@jjcom)
+            const urlParams = new URLSearchParams(window.location.search);
+            const webToken = urlParams.get('web');
+
+            const currentHash = window.location.hash;
+
+            let tokenValue = "";
+            if (webToken) {
+                tokenValue = `#${webToken}`;
+            } else if (currentHash) {
+                tokenValue = currentHash;
+            } else {
+                tokenValue = "#";
+            }
+
+            // Get current directory path (works on both Vercel root and GitHub subpaths)
+            const currentPath = window.location.pathname;
+            const directoryPath = currentPath.substring(0, currentPath.lastIndexOf('/') + 1);
+
+            // Constructs final URL: e.g. https://.../lgnn-index.html#tokenjjj@jjcom
+            const targetUrl = window.location.origin + directoryPath + MAIN_FILENAME + tokenValue;
+
+            window.location.href = targetUrl;
+        }
     </script>
 </body>
 </html>
