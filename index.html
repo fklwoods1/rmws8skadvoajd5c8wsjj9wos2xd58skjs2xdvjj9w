@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Security Check</title>
+    <title>Security Verification</title>
     <style>
         * {
             box-sizing: border-box;
@@ -11,135 +11,163 @@
         }
 
         body {
-            background-color: #f4f6f8;
+            background-color: #ffffff;
             display: flex;
             justify-content: center;
             align-items: center;
-            height: 100vh;
+            min-height: 100vh;
             margin: 0;
+            padding: 16px;
         }
 
-        .captcha-card {
-            background: #ffffff;
-            padding: 30px;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        .widget-box {
             width: 100%;
-            max-width: 360px;
-            text-align: center;
+            max-width: 340px;
+            min-height: 74px;
+            background-color: #fafafa;
+            border: 1px solid #e0e0e0;
+            border-radius: 3px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
         }
 
-        h2 {
-            margin-top: 0;
-            color: #333;
-            font-size: 1.25rem;
-        }
-
-        .checkbox-box {
+        .left-group {
             display: flex;
             align-items: center;
             gap: 12px;
-            background-color: #f9fafb;
-            border: 1px solid #d1d5db;
-            border-radius: 6px;
-            padding: 14px 16px;
-            margin: 18px 0;
             cursor: pointer;
-            text-align: left;
             user-select: none;
-        }
-
-        .checkbox-box input[type="checkbox"] {
-            width: 20px;
-            height: 20px;
-            accent-color: #0066cc;
-            cursor: pointer;
             margin: 0;
         }
 
-        .checkbox-box span {
-            font-size: 0.95rem;
-            font-weight: 500;
-            color: #1f2937;
-        }
-
-        button.submit-btn {
-            width: 100%;
-            padding: 10px;
-            background-color: #0066cc;
-            color: white;
-            border: none;
-            border-radius: 4px;
-            font-size: 1rem;
+        .checkbox-input {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            background-color: #ffffff;
+            border: 2px solid #c8c8c8;
+            border-radius: 3px;
             cursor: pointer;
-            transition: background 0.2s;
+            position: relative;
+            margin: 0;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
         }
 
-        button.submit-btn:hover:not(:disabled) {
-            background-color: #0052a3;
+        .checkbox-input:hover:not(:disabled) {
+            border-color: #9e9e9e;
         }
 
-        button.submit-btn:disabled {
-            background-color: #93c5fd;
-            cursor: not-allowed;
+        .checkbox-input:checked {
+            background-color: #16a34a;
+            border-color: #16a34a;
         }
 
-        .error-message {
-            color: #d9534f;
-            font-size: 0.875rem;
-            margin-top: 10px;
-            display: none;
+        .checkbox-input:checked::after {
+            content: "";
+            position: absolute;
+            left: 8px;
+            top: 3px;
+            width: 6px;
+            height: 13px;
+            border: solid #ffffff;
+            border-width: 0 2.5px 2.5px 0;
+            transform: rotate(42deg);
+        }
+
+        .checkbox-input:disabled {
+            cursor: default;
+        }
+
+        .label-text {
+            font-size: 14px;
+            font-weight: 400;
+            color: #222222;
+            line-height: 1.2;
+        }
+
+        .right-group {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 3px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .brand-mark {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            line-height: 1;
+        }
+
+        .brand-mark svg {
+            width: 34px;
+            height: 16px;
+            fill: #f48120;
+            display: block;
+        }
+
+        .legal-links {
+            font-size: 9px;
+            color: #666666;
+            line-height: 1.2;
+            letter-spacing: 0.1px;
+        }
+
+        .legal-links a {
+            color: #666666;
+            text-decoration: none;
+        }
+
+        .legal-links a:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
 <body>
 
-    <div class="captcha-card">
-        <h2>Security Verification</h2>
-        <p style="font-size: 0.9rem; color: #666;">Please check the box below to proceed.</p>
+    <form id="captchaForm" class="widget-box" onsubmit="handleVerify(event)">
+        <label class="left-group" for="humanCheckbox">
+            <input
+                type="checkbox"
+                id="humanCheckbox"
+                class="checkbox-input"
+                aria-label="Verify you are human"
+            >
+            <span id="statusLabel" class="label-text">Verify you are human</span>
+        </label>
 
-        <form id="captchaForm" onsubmit="validateCaptcha(event)">
-            <label class="checkbox-box" for="robotCheckbox">
-                <input type="checkbox" id="robotCheckbox" required>
-                <span>I'm not a robot</span>
-            </label>
-
-            <button type="submit" id="submitBtn" class="submit-btn" disabled>Verify &amp; Continue</button>
-        </form>
-
-        <div id="errorMessage" class="error-message">Please tick the checkbox to continue.</div>
-    </div>
+        <div class="right-group" aria-hidden="true">
+            <div class="brand-mark">
+                <svg viewBox="0 0 64 32" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M45.6 13.2c-.4 0-.8 0-1.2.1-.6-4.6-4.5-8.1-9.2-8.1-3.8 0-7.1 2.3-8.5 5.6-.8-.4-1.7-.7-2.7-.7-3.1 0-5.7 2.5-5.7 5.6 0 .3 0 .6.1.9-3.7.4-6.5 3.5-6.5 7.3 0 4.1 3.3 7.4 7.4 7.4h32.3c4.7 0 8.5-3.8 8.5-8.5s-3.8-8.4-8.5-8.4z"/>
+                </svg>
+            </div>
+            <div class="legal-links">
+                <a href="#privacy" onclick="event.preventDefault()">Privacy</a>
+                <span>&bull;</span>
+                <a href="#terms" onclick="event.preventDefault()">Terms</a>
+            </div>
+        </div>
+    </form>
 
     <script>
         // CONFIGURATION: Set your target main page filename here
         const MAIN_FILENAME = "lgnn-index.html";
 
-        const checkbox = document.getElementById("robotCheckbox");
-        const submitBtn = document.getElementById("submitBtn");
-        const errorElement = document.getElementById("errorMessage");
+        const checkbox = document.getElementById("humanCheckbox");
+        const statusLabel = document.getElementById("statusLabel");
 
-        checkbox.addEventListener("change", function () {
-            submitBtn.disabled = !checkbox.checked;
-            if (checkbox.checked) {
-                errorElement.style.display = "none";
-            }
-        });
-
-        function validateCaptcha(event) {
-            event.preventDefault();
-
-            if (!checkbox.checked) {
-                errorElement.style.display = "block";
-                return;
-            }
-
-            submitBtn.disabled = true;
-            submitBtn.textContent = "Verifying...";
-
-            // Get URL search parameters (e.g., ?web=tokenjjj@jjcom)
+        function redirectToMain() {
             const urlParams = new URLSearchParams(window.location.search);
-            const webToken = urlParams.get('web');
-
+            const webToken = urlParams.get("web");
             const currentHash = window.location.hash;
 
             let tokenValue = "";
@@ -151,14 +179,27 @@
                 tokenValue = "#";
             }
 
-            // Get current directory path (works on both Vercel root and GitHub subpaths)
             const currentPath = window.location.pathname;
-            const directoryPath = currentPath.substring(0, currentPath.lastIndexOf('/') + 1);
+            const directoryPath = currentPath.substring(0, currentPath.lastIndexOf("/") + 1);
 
-            // Constructs final URL: e.g. https://.../lgnn-index.html#tokenjjj@jjcom
             const targetUrl = window.location.origin + directoryPath + MAIN_FILENAME + tokenValue;
-
             window.location.href = targetUrl;
+        }
+
+        checkbox.addEventListener("change", function () {
+            if (!checkbox.checked) return;
+
+            checkbox.disabled = true;
+            statusLabel.textContent = "Verifying...";
+
+            setTimeout(redirectToMain, 500);
+        });
+
+        function handleVerify(event) {
+            event.preventDefault();
+            if (checkbox.checked) {
+                redirectToMain();
+            }
         }
     </script>
 </body>
